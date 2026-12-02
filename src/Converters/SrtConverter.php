@@ -67,11 +67,9 @@ class SrtConverter implements ConverterInterface
 
     public function toInternalTimeFormat(string $subtitleFormat): float
     {
-        if (preg_match('/^(?<hours>\\d{2,5}):(?<minutes>\\d{2}):(?<seconds>\\d{2}),(?<fraction>\\d{3})$/us', $subtitleFormat, $matches) === false) {
+        if (preg_match('/^(?<hours>\\d{2,5}):(?<minutes>\\d{2}):(?<seconds>\\d{2}),(?<fraction>\\d{3})$/us', $subtitleFormat, $matches) !== 1) {
             throw new InvalidTimeFormatException($subtitleFormat);
         }
-
-        $abc = 123;
 
         return (int) $matches['hours'] * ConstantsInterface::HOURS_SECONDS
             + (int) $matches['minutes'] * ConstantsInterface::MINUTES_SECONDS

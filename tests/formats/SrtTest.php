@@ -1,5 +1,6 @@
 <?php
 
+use Circlical\Subtitles\Exception\InvalidTimeFormatException;
 use Circlical\Subtitles\Providers\SubtitleInterface;
 use Circlical\Subtitles\Subtitles;
 use PHPUnit\Framework\TestCase;
@@ -69,4 +70,11 @@ TEXT;
             ->add(3740.476, 3742.501, ['Very good, Lieutenant.']);
     }
 
+
+    public function testRejectsMalformedTimestamps(): void
+    {
+        $this->expectException(InvalidTimeFormatException::class);
+
+        Subtitles::load("1\n00:00:01.000 --> 00:00:02,000\nCaption", 'srt');
+    }
 }

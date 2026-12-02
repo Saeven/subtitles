@@ -26,6 +26,8 @@ use function strpos;
 use function substr;
 use function trim;
 
+use const PREG_SPLIT_NO_EMPTY;
+
 class VttConverter implements ConverterInterface
 {
     private const PERCENTAGE_PATTERN = '0*(?:100(?:\.0+)?|[0-9]{1,2}(?:\.[0-9]+)?)%';
@@ -167,11 +169,7 @@ class VttConverter implements ConverterInterface
             throw new InvalidTimeFormatException($subtitleFormat);
         }
 
-        if (!isset($matches['hours'])) {
-            $matches['hours'] = 0;
-        }
-
-        return (int) $matches['hours'] * ConstantsInterface::HOURS_SECONDS
+        return (int) ($matches['hours'] ?? 0) * ConstantsInterface::HOURS_SECONDS
             + (int) $matches['minutes'] * ConstantsInterface::MINUTES_SECONDS
             + (int) $matches['seconds']
             + (float) $matches['fraction'] / 1000;
