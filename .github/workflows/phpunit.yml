@@ -1,0 +1,38 @@
+name: PHPUnit-Tests
+
+on: [ push, pull_request ]
+
+jobs:
+  phpunit-tests:
+    runs-on: ${{ matrix.operating-system }}
+    strategy:
+      fail-fast: false
+      matrix:
+        operating-system: [ ubuntu-latest ]
+        php-versions: [ '7.4', '8.0', '8.1', '8.2', '8.3', '8.4' ]
+    name: Run Tests, ${{ matrix.php-versions }} on ${{ matrix.operating-system }}
+    steps:
+      # Get the source code
+      - name: Checkout
+        uses: actions/checkout@v4
+      # Prepare PHP
+      - name: Install PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-versions }}
+          coverage: xdebug
+          tools: composer:v2
+      # Resolve dependencies for this PHP version (Carbon 2 on 7.4/8.0, Carbon 3 on 8.1+)
+      - name: Composer Install
+        run: composer update --no-interaction --no-progress --prefer-dist
+      # Execute PHPUnit
+      - name: Execute PHPUnit
+        run: vendor/bin/phpunit
+      # Enforce full line coverage once, on the newest PHP
+      - name: Enforce 100% coverage
+        if: matrix.php-versions == '8.4'
+        run: |
+          XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-clover build/coverage.xml
+          php -r '$m = simplexml_load_file("build/coverage.xml")->project->metrics;
+            printf("Covered %d of %d statements\n", $m["coveredstatements"], $m["statements"]);
+            exit((int) $m["coveredstatements"] === (int) $m["statements"] ? 0 : 1);'

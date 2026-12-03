@@ -1,5 +1,7 @@
 <?php
 
+use Circlical\Subtitles\Exception\InvalidSubtitleContentsException;
+use Circlical\Subtitles\Exception\InvalidTimeFormatException;
 use Circlical\Subtitles\Subtitles;
 use PHPUnit\Framework\TestCase;
 
@@ -63,5 +65,19 @@ TEXT;
 
         $generatedFormat = (new Subtitles())->setInternalFormat($internalFormat)->content('sbv');
         $this->assertEquals($fileContent, $generatedFormat);
+    }
+
+    public function testRejectsMalformedTimestamps(): void
+    {
+        $this->expectException(InvalidTimeFormatException::class);
+
+        Subtitles::load("0:00:01,000,0:00:02.000\nCaption", 'sbv');
+    }
+
+    public function testRejectsBlockWithoutText(): void
+    {
+        $this->expectException(InvalidSubtitleContentsException::class);
+
+        Subtitles::load("0:00:01.000,0:00:02.000", 'sbv');
     }
 }

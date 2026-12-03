@@ -67,7 +67,7 @@ class SbvConverter implements ConverterInterface
      */
     public function toInternalTimeFormat(string $subtitleFormat): float
     {
-        if (preg_match('/^(?<hours>\\d{1,5}):(?<minutes>\\d{2}):(?<seconds>\\d{2}).(?<fraction>\\d{3})$/us', $subtitleFormat, $matches) === false) {
+        if (preg_match('/^(?<hours>\\d{1,5}):(?<minutes>\\d{2}):(?<seconds>\\d{2}).(?<fraction>\\d{3})$/us', $subtitleFormat, $matches) !== 1) {
             throw new InvalidTimeFormatException($subtitleFormat);
         }
 

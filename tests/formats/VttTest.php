@@ -318,6 +318,7 @@ VTT;
             'timestamp suffix' => ['00:00:00.000 --> 00:00:01.000garbage', InvalidTimeFormatException::class],
             'zero duration' => ['00:00:01.000 --> 00:00:01.000', InvalidSubtitleContentsException::class],
             'negative duration' => ['00:00:02.000 --> 00:00:01.000', InvalidSubtitleContentsException::class],
+            'no whitespace around arrow' => ['00:00:00.000-->00:00:01.000', InvalidSubtitleContentsException::class],
         ];
     }
 }
